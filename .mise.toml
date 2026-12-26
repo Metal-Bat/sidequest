@@ -3,7 +3,7 @@ _.file = ".envs/.local"
 
 [tools]
 node = "26.1.0"
-go = "1.27.1"
+go = "1.27.5"
 pre-commit = "4.6.2"
 golangci-lint = "2.13.2"
 gotestsum = "1.13.0"
