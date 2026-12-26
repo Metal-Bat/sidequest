@@ -50,10 +50,11 @@ func TestHTMXMarkup(t *testing.T) {
 		{"form closes", "quest-form", `hx-swap="innerHTML swapEmpty:true"`, "HTMX 4 leaves the target alone after out-of-band responses, so a created quest would keep its form open"},
 		{"feedback stays", "mutation", `id="feedback" hx-swap-oob="innerHTML"`, "HTMX 4 drops queued responses whose target was replaced, so quest actions would not show"},
 		{"suggestion stays", "mutation", `id="chosen-quest" hx-swap-oob="innerHTML"`, "HTMX 4 drops queued responses whose target was replaced, so suggestions would not show"},
+		{"die tumbles", "pick", `class="die die-rolled"`, "a rolled die needs both classes to keep its size and tumble"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var page bytes.Buffer
-			if err := templates.ExecuteTemplate(&page, tc.template, Data{Page: "home", Action: "accept", User: User{ID: 1, Username: "hero"}}); err != nil {
+			if err := templates.ExecuteTemplate(&page, tc.template, Data{Roll: 12, Page: "home", Action: "accept", User: User{ID: 1, Username: "hero"}}); err != nil {
 				t.Fatal(err)
 			}
 			if !strings.Contains(page.String(), tc.want) {

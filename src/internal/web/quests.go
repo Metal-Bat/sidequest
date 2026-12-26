@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/Metal-Bat/sidequest/internal/dice"
 	"github.com/Metal-Bat/sidequest/internal/quest"
 	"github.com/jackc/pgx/v5"
 )
@@ -92,12 +93,13 @@ func (a *App) pick(w http.ResponseWriter, r *http.Request) {
 		a.fail(w, r, 500, "The guildmaster could not consult the ledger.", err)
 		return
 	}
+	d.Roll = dice.D20()
 	if err == nil {
 		d.Selected = &q
 	} else {
 		d.Message = "No unclaimed quest fits this time. Try a longer duration or add a new quest."
 	}
-	name := "card"
+	name := "pick"
 	if !isHX(r) {
 		name = "layout"
 		if err = a.load(r, &d); err != nil {

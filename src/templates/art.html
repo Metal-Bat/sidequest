@@ -1,0 +1,72 @@
+{{ define "paper-filters" }}
+  <svg class="paper-filters" aria-hidden="true">
+    <defs>
+      <filter id="worn-notice" x="-6%" y="-6%" width="112%" height="112%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="5" seed="4" />
+        <feDisplacementMap
+          in="SourceGraphic"
+          scale="11"
+          xChannelSelector="R"
+          yChannelSelector="G"
+          result="paper"
+        />
+        <feTurbulence type="fractalNoise" baseFrequency="0.011 0.017" numOctaves="4" seed="24" />
+        <feColorMatrix values="0 0 0 0 .66  0 0 0 0 .46  0 0 0 0 .22  1 0 0 0 -.41" />
+        <feComposite in2="paper" operator="in" />
+        <feBlend in2="paper" mode="multiply" />
+      </filter>
+      <filter id="worn-scroll" x="-6%" y="-6%" width="112%" height="112%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="4" seed="9" />
+        <feDisplacementMap
+          in="SourceGraphic"
+          scale="9"
+          xChannelSelector="R"
+          yChannelSelector="G"
+          result="paper"
+        />
+        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="4" seed="31" />
+        <feColorMatrix values="0 0 0 0 .66  0 0 0 0 .46  0 0 0 0 .22  1.1 0 0 0 -.42" />
+        <feComposite in2="paper" operator="in" />
+        <feBlend in2="paper" mode="multiply" />
+      </filter>
+    </defs>
+  </svg>
+{{ end }}
+
+{{ define "die" }}
+  <svg class="die {{ if .Roll }}die-rolled{{ end }}" viewBox="0 0 208 224" aria-hidden="true">
+    <defs>
+      <linearGradient id="die-face" x2="0" y2="1">
+        <stop offset="0" stop-color="#c22f94" />
+        <stop offset=".55" stop-color="#7a3cc8" />
+        <stop offset="1" stop-color="#4456e6" />
+      </linearGradient>
+    </defs>
+    <path fill="#4a2fae" d="M104 4 200 58V166L104 220 8 166V58Z" />
+    <path fill="#a02a92" d="M104 4 200 58 178 156H30L8 58Z" />
+    <path fill="url(#die-face)" d="M104 22 178 156H30Z" />
+    <path fill="#d64aa4" d="M104 4 8 58 104 22Z" />
+    <path fill="#3040b8" d="M8 166 30 156 104 220Z" />
+    <path fill="#26339a" d="M200 166 178 156 104 220Z" />
+    <path
+      class="die-edges"
+      d="M104 4V22L8 58 30 156 8 166M104 22 200 58 178 156 200 166M30 156H178L104 220ZM104 22 30 156M104 22 178 156M104 4 200 58V166L104 220 8 166V58Z"
+    />
+    <g class="die-dragon">
+      <path
+        d="M112 95c7-5 13-10 17-18l6 13c10 18 23 38 34 61-6-6-13-8-18-3-2-11-7-17-13-14 0-12-6-20-13-18-1-9-6-14-13-14ZM96 95c-7-5-13-10-17-18l-6 13c-10 18-23 38-34 61 6-6 13-8 18-3 2-11 7-17 13-14 0-12 6-20 13-18 1-9 6-14 13-14Z"
+      />
+      <path class="die-wing-bones" d="m131 90 20 56m-22-54 9 40M77 90 57 146m22-54-9 40" />
+      <g transform="translate(104 8) scale(.92)">
+        <path
+          d="M0 60 5 57C7 53 9 49 11 44 15 52 15 60 12 66L18 67 13 73C13 78 10 81 8 85L7 94C5 99 3 102 0 105-3 102-5 99-7 94L-8 85C-10 81-13 78-13 73L-18 67-12 66C-15 60-15 52-11 44-9 49-7 53-5 57Z"
+        />
+        <path
+          fill="#3040b8"
+          d="M3 77 10 71 9 77 5 79ZM-3 77-10 71-9 77-5 79ZM2 93 5 90 4 95ZM-2 93-5 90-4 95ZM0 62 2 72 0 84-2 72Z"
+        />
+      </g>
+    </g>
+    <text x="104" y="142">{{ or .Roll 20 }}</text>
+  </svg>
+{{ end }}

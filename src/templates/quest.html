@@ -1,6 +1,6 @@
 {{ define "quest-form" }}
   <form
-    class="ledger-form"
+    class="ledger-form paper"
     action="/quests"
     method="post"
     hx-post="/quests"
@@ -38,20 +38,29 @@
   </form>
 {{ end }}
 {{ define "row" }}
-  <article class="quest-row live-row {{ .Changed.Status }}" id="quest-{{ .Changed.ID }}">
+  <article
+    class="quest-row {{ .Changed.Status }} {{ material .Changed.Status }}"
+    id="quest-{{ .Changed.ID }}"
+  >
     <div class="quest-main">
-      <strong>{{ .Changed.Title }}</strong
-      ><span
-        >{{ .Changed.EstimatedMinutes }} min ·
-        <span aria-label="Difficulty {{ .Changed.Difficulty }} of 5"
-          >{{ stars .Changed.Difficulty }}</span
-        >
-        · {{ label .Changed.Status }}</span
-      >{{ if .Changed.Description }}
-        <p class="quest-description">{{ .Changed.Description }}</p>
-      {{ end }}
+      <h4>{{ .Changed.Title }}</h4>
+      <p class="quest-meta">
+        {{ if eq .Changed.Status "completed" }}Challenge {{ roman .Changed.Difficulty }},{{ end }}
+        {{ .Changed.EstimatedMinutes }} min,
+        {{ if eq .Changed.Status "completed" }}earned{{ else }}bounty{{ end }}
+        {{ .Changed.RewardXP }} XP
+      </p>
     </div>
-    <span class="reward">+{{ .Changed.RewardXP }} XP</span>
+    {{ if eq .Changed.Status "completed" }}
+      <span class="stamp">Done</span>
+    {{ else }}
+      <span class="wax-seal" role="img" aria-label="Challenge {{ .Changed.Difficulty }} of 5"
+        >{{ roman .Changed.Difficulty }}</span
+      >
+    {{ end }}
+    {{ if .Changed.Description }}
+      <p class="quest-description">{{ .Changed.Description }}</p>
+    {{ end }}
     <div class="quest-actions">
       {{ if eq .Changed.Status "available" }}
         {{ template "accept-button" . }}
@@ -70,7 +79,7 @@
     hx-swap="none"
   >
     <input type="hidden" name="csrf" value="{{ .CSRF }}" /><button
-      class="btn btn-small"
+      class="btn btn-primary"
       type="submit"
       aria-label="Accept {{ .Changed.Title }}"
     >
@@ -87,11 +96,23 @@
     hx-swap="none"
   >
     <input type="hidden" name="csrf" value="{{ .CSRF }}" /><button
-      class="btn btn-small"
+      class="btn {{ if eq .Changed.Status "active" }}
+        btn-primary
+      {{ else }}
+        btn-link
+      {{ end }}"
       type="submit"
-      aria-label="Complete {{ .Changed.Title }}"
+      aria-label="{{ if eq .Changed.Status "active" }}
+        Claim the bounty for
+      {{ else }}
+        Complete
+      {{ end }} {{ .Changed.Title }}"
     >
-      ✓ Complete
+      {{ if eq .Changed.Status "active" }}
+        Claim the bounty
+      {{ else }}
+        Complete
+      {{ end }}
     </button>
   </form>
 {{ end }}
@@ -104,7 +125,7 @@
     hx-swap="none"
   >
     <input type="hidden" name="csrf" value="{{ .CSRF }}" /><button
-      class="btn btn-small"
+      class="btn btn-link"
       type="submit"
       aria-label="Abandon {{ .Changed.Title }}"
     >
@@ -121,7 +142,7 @@
     hx-swap="none"
   >
     <input type="hidden" name="csrf" value="{{ .CSRF }}" /><button
-      class="btn btn-small"
+      class="btn btn-link"
       type="submit"
       aria-label="Delete {{ .Changed.Title }}"
     >
