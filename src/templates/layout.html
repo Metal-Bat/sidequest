@@ -6,14 +6,11 @@
       <meta name="viewport" content="width=device-width, initial-scale=1" />
       <title>Sidequest Guild</title>
       <meta name="description" content="Turn spare time into small adventures." />
-      <meta
-        name="htmx-config"
-        content='{"allowEval":false,"includeIndicatorStyles":false,"allowNestedOobSwaps":false,"responseHandling":[{"code":"204","swap":false},{"code":"[23]..","swap":true},{"code":"[45]..","swap":true,"error":true}]}'
-      />
+      <meta name="htmx-config" content='{"includeIndicatorCSS":false}' />
       <link rel="stylesheet" href="/static/sidequest.css" />
       <script src="/static/vendor/htmx.min.js" defer></script>
     </head>
-    <body hx-sync="body:queue all">
+    <body hx-sync:inherited="body:queue all">
       <main class="page-shell">
         <section class="parchment" aria-labelledby="page-title">
           <header class="guild-header">

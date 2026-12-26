@@ -84,7 +84,7 @@ manage other members’ quests.
 
 ## Run locally
 
-The project uses Go **1.27.1** and PostgreSQL **18.1**. Mise pins the development
+The project uses Go **1.27.5** and PostgreSQL **18.1**. Mise pins the development
 tools, including Node **26.1.0** for HTML and CSS checks. The Go module is in `src/`.
 
 ```sh

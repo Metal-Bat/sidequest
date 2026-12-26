@@ -37,3 +37,28 @@ func TestGuildNavigation(t *testing.T) {
 		})
 	}
 }
+
+func TestHTMXMarkup(t *testing.T) {
+	templates, err := template.New("").Funcs(templateFunctions()).ParseGlob("../../templates/*.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name, template, want, reason string
+	}{
+		{"shared queue", "layout", `hx-sync:inherited="body:queue all"`, "HTMX 4 only inherits marked attributes, so quest actions would stop queueing"},
+		{"form closes", "quest-form", `hx-swap="innerHTML swapEmpty:true"`, "HTMX 4 leaves the target alone after out-of-band responses, so a created quest would keep its form open"},
+		{"feedback stays", "mutation", `id="feedback" hx-swap-oob="innerHTML"`, "HTMX 4 drops queued responses whose target was replaced, so quest actions would not show"},
+		{"suggestion stays", "mutation", `id="chosen-quest" hx-swap-oob="innerHTML"`, "HTMX 4 drops queued responses whose target was replaced, so suggestions would not show"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var page bytes.Buffer
+			if err := templates.ExecuteTemplate(&page, tc.template, Data{Page: "home", Action: "accept", User: User{ID: 1, Username: "hero"}}); err != nil {
+				t.Fatal(err)
+			}
+			if !strings.Contains(page.String(), tc.want) {
+				t.Fatalf("missing %s: %s", tc.want, tc.reason)
+			}
+		})
+	}
+}
