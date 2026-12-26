@@ -11,83 +11,55 @@
       <script src="/static/vendor/htmx.min.js" defer></script>
     </head>
     <body hx-sync:inherited="body:queue all">
+      {{ template "paper-filters" }}
+      <header class="guild-header">
+        <div class="guild-bar">
+          <h1><a href="/">Sidequest Guild</a></h1>
+          {{ if .User.ID }}{{ template "navigation" . }}{{ end }}
+        </div>
+      </header>
       <main class="page-shell">
-        <section class="parchment" aria-labelledby="page-title">
-          <header class="guild-header">
-            <div class="brand-lockup">
-              <div class="guild-crest" aria-hidden="true">
-                <svg viewBox="0 0 100 110" fill="none">
-                  <path d="M50 5 92 30v50L50 105 8 80V30Z" />
-                  <path
-                    d="m50 5 25 64-67-39 17 39 67-39-42-25ZM25 69l25 36 25-36M8 80l17-11m67 11L75 69"
-                  />
-                  <text x="50" y="61" text-anchor="middle">20</text>
-                </svg>
-              </div>
-              <div>
-                <p class="eyebrow">The adventurer’s ledger</p>
-                <h1 id="page-title">Sidequest Guild</h1>
-              </div>
-            </div>
-            <p class="edition-mark">
-              Everyday adventures<br /><span>Character &amp; quest journal</span>
-            </p>
-          </header>
-          {{ if .User.ID }}
-            {{ template "player" . }}
-            <nav class="guild-nav" aria-label="Guild navigation">
-              <a href="/" {{ if eq .Page "home" }}aria-current="page"{{ end }}>Quest Board</a>
-              <a
-                href="/quests/new"
-                {{ if eq .Page "new" }}aria-current="page"{{ end }}
-                >New Quest</a
-              >
-              {{ if .User.IsAdmin }}
-                <a
-                  href="/admin/users/new"
-                  {{ if eq .Page "admin-users" }}aria-current="page"{{ end }}
-                  >Create user</a
-                >
-              {{ end }}
-              <form action="/logout" method="post">
-                <input type="hidden" name="csrf" value="{{ .CSRF }}" /><button type="submit">
-                  Sign out
-                </button>
-              </form>
-            </nav>
-          {{ else }}
-            <p class="welcome-line">Every great campaign begins with one small quest.</p>
-            <div class="ornament" aria-hidden="true"><span></span><b>✦</b><span></span></div>
-          {{ end }}
-          <div id="feedback" role="status" aria-live="polite"></div>
-          {{ if eq .Page "admin-users" }}
-            {{ template "admin-users" . }}
-          {{ else if eq .Page "home" }}
-            {{ template "home" . }}
-          {{ else if eq .Page "new" }}
-            <section class="quest-editor">
-              <p class="section-kicker">A fresh page in your story</p>
-              <h2>Inscribe a new quest</h2>
-              <div id="quest-form">{{ template "quest-form" . }}</div>
-              <p><a href="/">Return to the board</a></p>
-            </section>
-          {{ else if eq .Page "error" }}
-            {{ template "error" . }}<a href="/">Return to the guild</a>
-          {{ else }}
-            {{ template "auth" . }}
-          {{ end }}
-          <footer class="paper-footer">
-            <span>Small deeds. Lasting legends.</span
-            ><span class="footer-rule" aria-hidden="true"></span
-            ><span class="seal" aria-hidden="true">SQ</span>
-          </footer>
-        </section>
+        {{ if .User.ID }}{{ template "player" . }}{{ end }}
+        <div id="feedback" role="status" aria-live="polite"></div>
+        {{ if eq .Page "admin-users" }}
+          {{ template "admin-users" . }}
+        {{ else if eq .Page "home" }}
+          {{ template "home" . }}
+        {{ else if eq .Page "new" }}
+          <section class="quest-editor">
+            <h2>Inscribe a new quest</h2>
+            <div id="quest-form">{{ template "quest-form" . }}</div>
+            <p><a href="/">Return to the board</a></p>
+          </section>
+        {{ else if eq .Page "error" }}
+          {{ template "error" . }}<a href="/">Return to the guild</a>
+        {{ else }}
+          {{ template "auth" . }}
+        {{ end }}
+        <footer class="guild-footer">Small deeds. Lasting legends.</footer>
       </main>
     </body>
   </html>
 {{ end }}
 
 {{ define "error" }}<p class="form-error" role="alert">{{ .Error }}</p>{{ end }}
+
+{{ define "navigation" }}
+  <nav class="guild-nav" aria-label="Guild navigation">
+    <a href="/" {{ if eq .Page "home" }}aria-current="page"{{ end }}>Quest Board</a>
+    <a href="/quests/new" {{ if eq .Page "new" }}aria-current="page"{{ end }}>New Quest</a>
+    {{ if .User.IsAdmin }}
+      <a
+        href="/admin/users/new"
+        {{ if eq .Page "admin-users" }}aria-current="page"{{ end }}
+        >Create user</a
+      >
+    {{ end }}
+    <form action="/logout" method="post">
+      <input type="hidden" name="csrf" value="{{ .CSRF }}" /><button type="submit">Sign out</button>
+    </form>
+  </nav>
+{{ end }}
 
 {{ define "player" }}
   <section
@@ -97,23 +69,17 @@
     {{ if .OOB }}hx-swap-oob="outerHTML"{{ end }}
   >
     <div class="character-identity">
-      <span class="sheet-label">Character name</span>
       <strong class="player-name">{{ .User.Username }}</strong>
-      <span class="role-badge">{{ if .User.IsAdmin }}Guildmaster{{ else }}Adventurer{{ end }}</span>
+      <p class="player-title">
+        {{ printf "Level %d" (level .User.XP) }}
+        {{ if .User.IsAdmin }}guildmaster{{ else }}adventurer{{ end }},
+        {{ printf "%d total XP" .User.XP }}
+      </p>
     </div>
-    <dl class="character-stats">
-      <div class="stat-box">
-        <dt>Level</dt>
-        <dd>{{ level .User.XP }}</dd>
-      </div>
-      <div class="stat-box">
-        <dt>Total XP</dt>
-        <dd>{{ .User.XP }}</dd>
-      </div>
-    </dl>
-    <div class="xp-wrap">
+    <div class="xp">
       <div class="xp-meta">
-        <span class="sheet-label">Next level</span><strong>{{ progress .User.XP }} / 200 XP</strong>
+        <span>Road to level {{ nextLevel .User.XP }}</span>
+        <span class="xp-count">{{ progress .User.XP }} of 200 XP</span>
       </div>
       <div
         class="xp-track"
@@ -125,13 +91,12 @@
       >
         <span class="xp-fill" style="width:{{ percent .User.XP }}%"></span>
       </div>
-      <span class="xp-caption">Earn experience with every completed quest.</span>
     </div>
   </section>
 {{ end }}
 
 {{ define "auth" }}
-  <section class="auth-panel">
+  <section class="auth-panel paper">
     <h2>{{ if eq .Page "register" }}Join the guild{{ else }}Welcome back, adventurer{{ end }}</h2>
     {{ if .Error }}{{ template "error" . }}{{ end }}
     <form action="/{{ .Page }}" method="post" class="ledger-form">

@@ -6,22 +6,24 @@ Turn spare time into small adventures. Sidequest is a personal quest journal whe
 you record tasks, find something that fits the time you have, and earn experience
 for completing it.
 
-The homepage takes inspiration from tabletop character sheets: light parchment on
-a warm walnut background, framed level and XP stats, gold accents, and a personal
-quest board. Cinzel headings and Source Sans 3 text are bundled locally.
+The homepage takes inspiration from tabletop adventures: worn notices pinned to a
+quest board, scrolls for the quests you take on, wax seals for difficulty, and a
+twenty-sided die, under a sky that fades from magenta to midnight blue. Grenze
+Gotisch headings and Alegreya text are bundled locally.
 
 ## Your adventurer’s ledger
 
 - **Character summary:** your name, Adventurer or Guildmaster role, level, total XP,
   and progress toward the next level.
-- **Time for an adventure?:** choose 15 minutes, 30 minutes, 1 hour, or Any, then
-  select **Find me a quest**. Review its difficulty, estimated time, and XP reward.
-  Accept the suggestion or reroll for another.
+- **Roll for a quest:** choose 15 minutes, 30 minutes, 1 hour, or Any, then select
+  **Cast the die**. Review the quest’s challenge, estimated time, and XP reward.
+  Accept the suggestion or reroll for another. The number rolled is for fun and
+  does not change the quest or its reward.
 - **Quest Board:** keep track of Unclaimed, Accepted, Completed, and Abandoned
-  quests. Use **New Quest** to add a title, optional description, difficulty, and
+  quests. Use **Pin a new quest** to add a title, optional description, difficulty, and
   estimated duration.
-- **Guildmaster’s desk:** administrators see **Gather your party** and a
-  **Create user** button. The same action is available in the main navigation.
+- **Gather your party:** administrators see a **Create user** button. The same action
+  is available in the main navigation.
 
 The quest picker and board sit side by side on desktop and stack on mobile.
 The [static preview](src/static/index.html) contains example data; forms and
@@ -206,7 +208,7 @@ APP_ENV=production ./bin/sidequest
 
 Use a TLS reverse proxy that preserves the original Host in production, and TLS
 for remote database connections. The binary embeds templates, migrations, CSS,
-fonts, and HTMX; no source tree or CDN is needed at runtime.
+fonts, cursors, and HTMX; no source tree or CDN is needed at runtime.
 
 Logging covers database connection, commands, server startup and shutdown, request
 method/path/status/duration, and errors. Production uses JSON; other environments
@@ -222,15 +224,17 @@ use text logs. HTTP timeouts and graceful shutdown are configured.
 | `src/commands.go`, `src/admin_cli.go` | Migration and administrator commands. |
 | `src/internal/database/` | Connection pool and migration runner. |
 | `src/internal/account/` | Account creation and password hashing. |
+| `src/internal/dice/` | The twenty-sided die. |
 | `src/internal/quest/` | Quest validation, rewards, and database operations. |
 | `src/internal/web/` | Routes, authentication, CSRF, templates, and request logging. |
-| `src/templates/`, `src/static/` | Live templates, stylesheet, preview, local fonts, and HTMX. |
+| `src/templates/`, `src/static/` | Live templates, stylesheet, preview, cursors, local fonts, and HTMX. |
 | `src/migrations/` | Versioned SQL migrations. |
 | `compose/` | Container builds, startup script, and PostgreSQL maintenance tools. |
 
-Go serves HTML directly. HTMX updates quest rows, suggestions, and the XP summary
-without full-page reloads; core forms also work without JavaScript. PostgreSQL
-stores users, sessions, quests, and migration history.
+Go serves HTML directly and rolls the die on the server. HTMX updates the die, quest
+rows, suggestions, and the XP summary without full-page reloads; core forms also
+work without JavaScript. PostgreSQL stores users, sessions, quests, and migration
+history.
 
 Passwords use bcrypt. Sessions expire after seven days, and only hashes of session
 tokens are stored. Forms use CSRF protection, quest queries are scoped to their
@@ -238,6 +242,6 @@ owner, and authentication attempts are rate-limited per peer IP.
 
 ## Bundled licenses
 
-Cinzel and Source Sans 3 include their SIL Open Font License files in
+Grenze Gotisch, Alegreya, and Alegreya Sans include their SIL Open Font License files in
 [`src/static/fonts/`](src/static/fonts/). HTMX’s license is in
 [`src/static/vendor/LICENSE-HTMX.txt`](src/static/vendor/LICENSE-HTMX.txt).

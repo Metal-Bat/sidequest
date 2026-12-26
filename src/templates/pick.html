@@ -1,0 +1,56 @@
+{{ define "pick" }}
+  {{ template "card" . }}
+  <span id="die" hx-swap-oob="innerHTML">{{ template "die" . }}</span>
+  <p id="roll-message" hx-swap-oob="innerHTML">{{ .Roll.Message }}</p>
+{{ end }}
+
+{{ define "card" }}
+  {{ if .Selected }}
+    <article class="featured-quest">
+      <h3>{{ .Selected.Title }}</h3>
+      <p class="quest-type">Sidequest, unclaimed</p>
+      <dl class="quest-stats">
+        <dt>Challenge</dt>
+        <dd>{{ roman .Selected.Difficulty }} of V</dd>
+        <dt>Time</dt>
+        <dd>{{ .Selected.EstimatedMinutes }} min</dd>
+        <dt>Reward</dt>
+        <dd>{{ .Selected.RewardXP }} XP</dd>
+      </dl>
+      {{ if .Selected.Description }}
+        <p class="quest-description">{{ .Selected.Description }}</p>
+      {{ end }}
+      <div class="quest-actions">
+        <form
+          action="/quests/{{ .Selected.ID }}/accept"
+          method="post"
+          hx-post="/quests/{{ .Selected.ID }}/accept"
+          hx-target="#feedback"
+          hx-swap="none"
+        >
+          <input type="hidden" name="csrf" value="{{ .CSRF }}" /><button
+            class="btn btn-primary"
+            type="submit"
+          >
+            Accept Quest
+          </button>
+        </form>
+        <form action="/quests/pick" method="get" hx-get="/quests/pick" hx-target="#chosen-quest">
+          <input type="hidden" name="minutes" value="{{ .Minutes }}" /><input
+            type="hidden"
+            name="previous"
+            value="{{ .Selected.ID }}"
+          /><button class="btn btn-ghost" type="submit">Reroll</button>
+        </form>
+      </div>
+    </article>
+  {{ else }}
+    <p class="empty-state">
+      {{ if .Message }}
+        {{ .Message }}
+      {{ else }}
+        A small adventure awaits. Choose your time and consult the guildmaster.
+      {{ end }}
+    </p>
+  {{ end }}
+{{ end }}

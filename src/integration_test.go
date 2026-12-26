@@ -10,6 +10,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"os"
+	"regexp"
 	"strings"
 	"sync"
 	"testing"
@@ -215,7 +216,7 @@ func TestHTTPJourney(t *testing.T) {
 	if !strings.Contains(body, "Level 1") || !strings.Contains(body, "list-active") {
 		t.Fatal("missing home state")
 	}
-	for _, path := range []string{"/static/sidequest.css", "/static/vendor/htmx.min.js", "/static/fonts/cinzel.ttf", "/static/fonts/source-sans-3.ttf"} {
+	for _, path := range []string{"/static/sidequest.css", "/static/vendor/htmx.min.js", "/static/fonts/grenze-gotisch.woff2", "/static/fonts/alegreya.woff2", "/static/cursors/sword.svg"} {
 		check("GET", path, nil, false, 200)
 	}
 	check("GET", "/static/index.html", nil, false, 404)
@@ -233,6 +234,9 @@ func TestHTTPJourney(t *testing.T) {
 	body = check("GET", "/quests/pick?minutes=15", nil, true, 200)
 	if strings.Contains(body, "<script>alert") || !strings.Contains(body, "&lt;script&gt;") {
 		t.Fatal("title not escaped")
+	}
+	if !regexp.MustCompile(`(You rolled \d+|atural (1|20)\b)`).MatchString(body) || !strings.Contains(body, `id="die" hx-swap-oob="innerHTML"`) {
+		t.Fatal("pick did not roll the die")
 	}
 	check("GET", "/quests/pick?minutes=30", nil, false, 200)
 	check("GET", "/quests/pick?minutes=-1", nil, true, 400)

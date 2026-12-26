@@ -7,6 +7,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/Metal-Bat/sidequest/internal/dice"
 	"github.com/Metal-Bat/sidequest/internal/quest"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"golang.org/x/crypto/bcrypt"
@@ -31,6 +32,7 @@ type Data struct {
 	Quests                                   []quest.Quest
 	Selected                                 *quest.Quest
 	Minutes                                  int
+	Roll                                     dice.Roll
 	OOB                                      bool
 	Changed                                  quest.Quest
 	Action                                   string
