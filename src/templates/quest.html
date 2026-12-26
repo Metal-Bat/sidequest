@@ -5,6 +5,7 @@
     method="post"
     hx-post="/quests"
     hx-target="#quest-form"
+    hx-swap="innerHTML swapEmpty:true"
   >
     <h3>A new adventure</h3>
     {{ if .Error }}{{ template "error" . }}{{ end }}<input
@@ -135,11 +136,11 @@
   {{ end }}
   {{ if ne .Action "create" }}
     {{ template "player" . }}
-    <div id="chosen-quest" class="chosen-slot" aria-live="polite" hx-swap-oob="outerHTML">
+    <div id="chosen-quest" hx-swap-oob="innerHTML">
       <p class="empty-state">The ledger has changed. Find your next quest when you are ready.</p>
     </div>
   {{ end }}
-  <div id="feedback" role="status" aria-live="polite" hx-swap-oob="outerHTML">
+  <div id="feedback" hx-swap-oob="innerHTML">
     <p>{{ .Message }}</p>
   </div>
 {{ end }}

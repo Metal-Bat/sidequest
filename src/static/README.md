@@ -6,7 +6,7 @@ account. Its forms and navigation require the live app. Live templates are in
 stylesheet uses relative asset paths. The runtime embeds the stylesheet, selected
 assets and local HTMX, excluding this README and the prototype HTML.
 
-HTMX 2.0.10 is vendored in `vendor/htmx.min.js`, with its original license in
+HTMX 4.0.2 is vendored in `vendor/htmx.min.js`, with its original license in
 `vendor/LICENSE-HTMX.txt`. No CDN or frontend build step is needed at runtime.
 
 Cinzel and Source Sans 3 are bundled in `fonts/` with their SIL Open Font License
